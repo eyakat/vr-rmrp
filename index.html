@@ -516,7 +516,7 @@ document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('c
 const covers=[...track.querySelectorAll('img')].map(img=>img.src);
 let lastFeed='';
 function displayNews(posts){
- if(!Array.isArray(posts)||!posts.every(p=>/^\d{17,20}$/.test(p.id)&&typeof p.text==='string'))return;
+ if(!Array.isArray(posts)||!posts.every(p=>/^\d{17,20}$/.test(p.id)&&/^\d{17,20}$/.test(p.channel)&&typeof p.text==='string'))return;
  const signature=JSON.stringify(posts);
  if(signature===lastFeed)return;
  lastFeed=signature;
@@ -525,7 +525,7 @@ function displayNews(posts){
  const btn=document.createElement('button'),img=new Image(),tag=document.createElement('small'),h=document.createElement('h3');
  const title=post.text.split('\n')[0].slice(0,95)||'Новость партии';
  const when=new Date(Number(BigInt(post.id)>>22n)+1420070400000).toLocaleDateString('ru-RU',{year:'numeric',month:'long',day:'numeric'});
- const src=typeof post.image==='string'&&post.image.startsWith('https://cdn.discordapp.com/attachments/1586301786820583425/')?post.image:'';
+ const src=typeof post.image==='string'&&(post.image.startsWith('https://cdn.discordapp.com/attachments/'+post.channel+'/')||post.image.startsWith('https://vr-rmrp-application.fancywolf131073.chatgpt.site/art/'))?post.image:'';
  btn.className='live';img.alt='';img.loading='lazy';img.src=src||covers[i%covers.length];
  img.onerror=()=>{img.onerror=null;img.src=covers[i%covers.length]};
  tag.textContent=when;h.textContent=title+(post.text.split('\n')[0].length>95?'…':'');
@@ -534,7 +534,7 @@ function displayNews(posts){
  const body=document.createElement('p'),a=document.createElement('a'),heading=document.createElement('h2');
  heading.id='heading';heading.textContent=h.textContent;
  body.className='story';body.textContent=post.text.slice(title.length).trim();
- a.href='https://discord.com/channels/1586286954671243308/1586301786820583425/'+post.id;
+ a.href='https://discord.com/channels/1586649532635291754/'+post.channel+'/'+post.id;
  a.textContent='Открыть в Discord';a.target='_blank';a.rel='noopener';a.className='btn primary';
  $('article').replaceChildren(tag.cloneNode(true),heading,body);
  if(src){let photo=new Image();photo.src=src;photo.onerror=()=>photo.remove();$('article').append(photo)}
@@ -549,7 +549,7 @@ function displayNews(posts){
 async function refresh(){
  if(document.hidden||location.protocol==='file:')return;
  try{
- const res=await fetch('https://velikaya-rossiya-rmrp.fancywolf131073.chatgpt.site/news.json?v='+Math.floor(Date.now()/15000),{credentials:'omit'});
+ const res=await fetch('https://vr-rmrp-application.fancywolf131073.chatgpt.site/news.json?v='+Math.floor(Date.now()/15000),{credentials:'omit'});
  if(res.ok)displayNews(await res.json())
  }catch{}
 }
